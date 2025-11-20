@@ -1,0 +1,72 @@
+# ============================================================
+# Customer Churn Prediction — .gitignore
+# ============================================================
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+.eggs/
+.Python
+.python-version
+.venv/
+venv/
+env/
+ENV/
+
+# --- Data (never commit raw data) ---
+data/raw/*.csv
+data/raw/*.parquet
+data/raw/*.json
+data/processed/*.parquet
+data/processed/*.csv
+# Keep .gitkeep files
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# --- Models (binary artifacts — use registry) ---
+models/registry/*/model.pkl
+models/registry/*/preprocessor.pkl
+models/registry/*/feature_engineer.pkl
+# Keep metadata
+!models/registry/*/metadata.json
+!models/registry/latest.json
+
+# --- Reports & Plots ---
+reports/plots/*.png
+reports/plots/eda/*.png
+reports/*.html
+reports/coverage/
+
+# --- Logs ---
+logs/
+*.log
+
+# --- Test / Coverage ---
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# --- IDE / OS ---
+.idea/
+.vscode/
+*.DS_Store
+.env
+.env.local
+Thumbs.db
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+*.ipynb
+
+# --- Temp files ---
+*.tmp
+*.bak
+tmp/
