@@ -1,0 +1,214 @@
+# Customer Churn Prediction - Configuration
+# ==========================================
+# Central configuration for all pipeline stages.
+
+project:
+  name: "customer-churn-prediction"
+  version: "1.0.0"
+  description: "SaaS Customer Churn Prediction ML Pipeline"
+  random_seed: 42
+
+# -------------------------------------------------------------------
+# Paths
+# -------------------------------------------------------------------
+paths:
+  raw_data: "data/raw/customers.csv"
+  processed_data: "data/processed/features.parquet"
+  model_registry: "models/registry/"
+  reports: "reports/"
+  plots: "reports/plots/"
+
+# -------------------------------------------------------------------
+# Data Generation (synthetic data)
+# -------------------------------------------------------------------
+data_generation:
+  n_samples: 200000
+  churn_rate: 0.22          # 22% base churn rate (realistic SaaS)
+  output_path: "data/raw/customers.csv"
+
+# -------------------------------------------------------------------
+# Feature Configuration
+# -------------------------------------------------------------------
+features:
+  # Raw numeric features
+  numeric:
+    - tenure_months
+    - monthly_charges
+    - total_charges
+    - support_tickets_last_3m
+    - support_tickets_total
+    - login_frequency_30d
+    - login_frequency_90d
+    - feature_adoption_rate
+    - num_products_used
+    - avg_session_duration_min
+    - days_since_last_login
+    - days_since_last_support
+    - nps_score
+    - contract_renewal_days_remaining
+    - overage_charges_3m
+    - failed_payments_3m
+    - active_users_count
+    - seats_used
+    - seats_total
+
+  # Categorical features
+  categorical:
+    - contract_type
+    - payment_method
+    - plan_tier
+    - industry
+    - company_size
+    - acquisition_channel
+
+  # Engineered features (computed during feature_engineering)
+  engineered:
+    - rfm_recency_score
+    - rfm_frequency_score
+    - rfm_monetary_score
+    - rfm_composite_score
+    - engagement_score
+    - support_burden_score
+    - tenure_bucket
+    - charge_per_user
+    - charge_growth_rate
+    - login_trend_30_90
+    - adoption_tier
+    - payment_risk_score
+    - product_depth_score
+    - seats_utilization_rate
+    - monthly_charges_per_seat
+    - support_to_login_ratio
+    - days_since_login_norm
+    - tenure_x_adoption
+    - tenure_x_charges
+    - login_x_adoption
+    - nps_x_tenure
+    - high_support_flag
+    - low_adoption_flag
+    - dormant_user_flag
+    - at_risk_payment_flag
+    - rolling_login_trend
+    - rolling_support_trend
+    - monthly_charges_zscore
+    - tenure_percentile
+    - charges_per_month_tenure
+
+  target: "churned"
+
+# -------------------------------------------------------------------
+# Train / Validation / Test Split
+# -------------------------------------------------------------------
+splits:
+  test_size: 0.15
+  val_size: 0.15
+  stratify: true
+
+# -------------------------------------------------------------------
+# XGBoost Model
+# -------------------------------------------------------------------
+xgboost:
+  optuna_trials: 50
+  cv_folds: 5
+  early_stopping_rounds: 50
+  eval_metric: "auc"
+  # Default params (overridden by Optuna)
+  params:
+    n_estimators: 500
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_weight: 3
+    gamma: 0.1
+    reg_alpha: 0.1
+    reg_lambda: 1.0
+    scale_pos_weight: 3.5   # handles class imbalance
+    tree_method: "hist"
+    use_label_encoder: false
+  optuna_search_space:
+    max_depth: [3, 10]
+    learning_rate: [0.01, 0.3]
+    n_estimators: [200, 1000]
+    subsample: [0.6, 1.0]
+    colsample_bytree: [0.6, 1.0]
+    min_child_weight: [1, 10]
+    gamma: [0.0, 1.0]
+    reg_alpha: [0.0, 1.0]
+    reg_lambda: [0.5, 3.0]
+
+# -------------------------------------------------------------------
+# Random Forest Model
+# -------------------------------------------------------------------
+random_forest:
+  cv_folds: 5
+  params:
+    n_estimators: 500
+    max_depth: 15
+    min_samples_split: 10
+    min_samples_leaf: 5
+    max_features: "sqrt"
+    class_weight: "balanced"
+    n_jobs: -1
+
+# -------------------------------------------------------------------
+# Logistic Regression (meta-learner / stacking base)
+# -------------------------------------------------------------------
+logistic_regression:
+  params:
+    C: 1.0
+    max_iter: 1000
+    solver: "lbfgs"
+    class_weight: "balanced"
+    random_state: 42
+
+# -------------------------------------------------------------------
+# Ensemble
+# -------------------------------------------------------------------
+ensemble:
+  method: "stacking"          # stacking | voting
+  meta_learner: "logistic_regression"
+  cv_folds: 5
+  use_probas: true
+
+# -------------------------------------------------------------------
+# Evaluation
+# -------------------------------------------------------------------
+evaluation:
+  threshold: 0.5
+  metrics:
+    - roc_auc
+    - pr_auc
+    - f1
+    - precision
+    - recall
+    - brier_score
+    - log_loss
+  calibration_bins: 10
+
+# -------------------------------------------------------------------
+# Model Drift Detection (PSI)
+# -------------------------------------------------------------------
+drift:
+  psi_threshold_warning: 0.1
+  psi_threshold_critical: 0.2
+  n_bins: 10
+  features_to_monitor:
+    - monthly_charges
+    - tenure_months
+    - login_frequency_30d
+    - feature_adoption_rate
+    - support_tickets_last_3m
+    - rfm_composite_score
+    - engagement_score
+
+# -------------------------------------------------------------------
+# Serving / API
+# -------------------------------------------------------------------
+serving:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  model_version: "latest"
+  reload: false
+  log_level: "info"
