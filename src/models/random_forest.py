@@ -195,3 +195,4 @@ class RandomForestChurnModel:
     def _check_fitted(self) -> None:
         if self.model_ is None:
             raise RuntimeError("Model not trained. Call fit() first.")
+
