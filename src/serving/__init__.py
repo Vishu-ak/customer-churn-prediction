@@ -4,3 +4,4 @@ from .model_registry import ModelRegistry
 from .schemas import PredictionRequest, PredictionResponse, BatchPredictionRequest
 
 __all__ = ["ModelRegistry", "PredictionRequest", "PredictionResponse", "BatchPredictionRequest"]
+
