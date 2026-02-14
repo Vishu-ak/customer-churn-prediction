@@ -1,0 +1,114 @@
+version: "3.9"
+
+# ============================================================
+# Customer Churn Prediction — Docker Compose Stack
+# ============================================================
+# Services:
+#   - api:      FastAPI prediction service
+#   - trainer:  One-shot training container (run with: docker compose run trainer)
+#
+# Usage:
+#   docker compose up api              # Start prediction API
+#   docker compose run trainer         # Run training pipeline
+#   docker compose run --rm trainer    # Training (clean up after)
+# ============================================================
+
+services:
+
+  # ----------------------------------------------------------
+  # FastAPI Prediction API
+  # ----------------------------------------------------------
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: runtime
+    image: churn-prediction:latest
+    container_name: churn-api
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount model registry and reports as named volumes
+      - model_registry:/app/models/registry
+      - reports:/app/reports
+    environment:
+      - MODEL_REGISTRY_DIR=/app/models/registry
+      - LOG_LEVEL=info
+      - WORKERS=4
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+    networks:
+      - churn-network
+
+  # ----------------------------------------------------------
+  # Training Service (run-once via docker compose run)
+  # ----------------------------------------------------------
+  trainer:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: runtime
+    image: churn-prediction:latest
+    container_name: churn-trainer
+    command: >
+      python scripts/train.py
+        --config config/config.yaml
+        --output-dir /app/models/registry
+        --version v1.0.0
+        --generate-data
+        --no-tune
+    volumes:
+      - model_registry:/app/models/registry
+      - raw_data:/app/data/raw
+    environment:
+      - PYTHONPATH=/app
+    networks:
+      - churn-network
+    profiles:
+      - training
+
+  # ----------------------------------------------------------
+  # Evaluation Service (run-once via docker compose run)
+  # ----------------------------------------------------------
+  evaluator:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: runtime
+    image: churn-prediction:latest
+    container_name: churn-evaluator
+    command: >
+      python scripts/evaluate.py
+        --config config/config.yaml
+        --output-dir /app/reports
+    volumes:
+      - model_registry:/app/models/registry
+      - raw_data:/app/data/raw
+      - reports:/app/reports
+    networks:
+      - churn-network
+    profiles:
+      - evaluation
+
+# ----------------------------------------------------------
+# Named volumes
+# ----------------------------------------------------------
+volumes:
+  model_registry:
+    driver: local
+  raw_data:
+    driver: local
+  reports:
+    driver: local
+
+# ----------------------------------------------------------
+# Networks
+# ----------------------------------------------------------
+networks:
+  churn-network:
+    driver: bridge
