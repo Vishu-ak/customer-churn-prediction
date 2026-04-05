@@ -74,7 +74,7 @@ class TestDataQualityMonitor:
         monitor = DataQualityMonitor(expected_features=["a", "b", "c"])
         df = pd.DataFrame({"a": [1, 2], "b": [3, 4]})
         alerts = monitor.validate(df)
-        missing = [a for a in alerts if a.issue_type == "missing_feature"]
+        missing = [a for a in alerts if a.category == "data_quality" and "Missing" in a.title]
         assert len(missing) == 1
 
     def test_alerts_for_high_null_rate(self):

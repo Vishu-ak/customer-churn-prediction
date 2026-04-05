@@ -42,14 +42,14 @@ class TestABTestFramework:
         framework.create_experiment("test_sig")
         framework.record_batch("test_sig", 50, 1000, 150, 1000)
         result = framework.analyze_proportions("test_sig")
-        assert result.is_significant is True
+        assert result.is_significant == True
         assert result.winner is not None
 
     def test_non_significant_result(self, framework):
         framework.create_experiment("test_nosig")
         framework.record_batch("test_nosig", 100, 1000, 102, 1000)
         result = framework.analyze_proportions("test_nosig")
-        assert result.is_significant is False
+        assert result.is_significant == False
 
     def test_analyze_continuous(self, framework):
         framework.create_experiment("test_cont")
