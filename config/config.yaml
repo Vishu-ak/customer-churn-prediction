@@ -203,6 +203,160 @@ drift:
     - engagement_score
 
 # -------------------------------------------------------------------
+# LightGBM Model
+# -------------------------------------------------------------------
+lightgbm:
+  optuna_trials: 50
+  cv_folds: 5
+  early_stopping_rounds: 50
+  params:
+    n_estimators: 500
+    max_depth: 8
+    num_leaves: 63
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_weight: 3
+    reg_alpha: 0.1
+    reg_lambda: 1.0
+    scale_pos_weight: 3.5
+
+# -------------------------------------------------------------------
+# CatBoost Model
+# -------------------------------------------------------------------
+catboost:
+  optuna_trials: 50
+  cv_folds: 5
+  params:
+    iterations: 500
+    depth: 6
+    learning_rate: 0.05
+    l2_leaf_reg: 3.0
+    auto_class_weights: "Balanced"
+
+# -------------------------------------------------------------------
+# Neural Network Model
+# -------------------------------------------------------------------
+neural_network:
+  hidden_layers: [128, 64, 32]
+  max_iter: 300
+  learning_rate_init: 0.001
+  alpha: 0.001
+  early_stopping: true
+  cv_folds: 5
+
+# -------------------------------------------------------------------
+# Customer Segmentation
+# -------------------------------------------------------------------
+segmentation:
+  n_clusters: 5
+  method: "kmeans"            # kmeans | minibatch_kmeans | dbscan
+  features:
+    - tenure_months
+    - monthly_charges
+    - login_frequency_30d
+    - feature_adoption_rate
+    - support_tickets_last_3m
+    - days_since_last_login
+    - nps_score
+    - engagement_score
+    - rfm_composite_score
+    - seats_utilization_rate
+
+# -------------------------------------------------------------------
+# Customer Lifetime Value (CLV)
+# -------------------------------------------------------------------
+clv:
+  prediction_horizon_months: 12
+  discount_rate: 0.01
+  tiers:
+    platinum: 10000
+    gold: 5000
+    silver: 1000
+    bronze: 0
+
+# -------------------------------------------------------------------
+# Retention Strategy Engine
+# -------------------------------------------------------------------
+retention:
+  max_actions_per_customer: 3
+  min_roi_threshold: 1.0
+  playbook: "default"         # default | aggressive | conservative
+
+# -------------------------------------------------------------------
+# A/B Testing Framework
+# -------------------------------------------------------------------
+experimentation:
+  confidence_level: 0.95
+  min_sample_size: 100
+  default_power: 0.80
+
+# -------------------------------------------------------------------
+# Production Monitoring
+# -------------------------------------------------------------------
+monitoring:
+  prediction_window_size: 1000
+  mean_shift_threshold: 0.05
+  high_risk_rate_threshold: 0.30
+  max_null_rate: 0.05
+  numeric_ranges:
+    tenure_months: [0, 120]
+    monthly_charges: [0, 5000]
+    feature_adoption_rate: [0, 1]
+
+# -------------------------------------------------------------------
+# Data Quality
+# -------------------------------------------------------------------
+data_quality:
+  max_null_rate: 0.05
+  outlier_std_threshold: 4.0
+  min_quality_score: 0.7
+
+# -------------------------------------------------------------------
+# Feature Selection
+# -------------------------------------------------------------------
+feature_selection:
+  methods:
+    - mutual_information
+    - rfe
+    - boruta
+    - correlation
+    - variance
+  n_features_to_select: null   # null = auto (50% of total)
+
+# -------------------------------------------------------------------
+# Temporal Features
+# -------------------------------------------------------------------
+temporal_features:
+  windows: [7, 14, 30, 60, 90]
+  enabled: true
+
+# -------------------------------------------------------------------
+# Cohort Analysis
+# -------------------------------------------------------------------
+cohort_analysis:
+  default_cohort_column: "plan_tier"
+  tenure_bins: [0, 3, 6, 12, 24, 48, 999]
+
+# -------------------------------------------------------------------
+# Automated Retraining
+# -------------------------------------------------------------------
+retraining:
+  retrain_interval_days: 30
+  min_data_quality: 0.7
+  min_improvement: 0.005
+  max_degradation: 0.01
+  history_path: "models/training_history.json"
+
+# -------------------------------------------------------------------
+# Campaign Optimization
+# -------------------------------------------------------------------
+campaign:
+  total_budget: 50000
+  min_churn_probability: 0.25
+  min_expected_roi: 0.5
+
+# -------------------------------------------------------------------
 # Serving / API
 # -------------------------------------------------------------------
 serving:

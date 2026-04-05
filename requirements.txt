@@ -13,6 +13,10 @@ optuna>=3.5.0
 shap>=0.44.0
 scipy>=1.12.0
 
+# --- Additional ML Models ---
+lightgbm>=4.2.0          # Fast gradient boosting
+catboost>=1.2.0          # Gradient boosting with native categorical support
+
 # --- Data & Feature Engineering ---
 pyarrow>=14.0.0          # Parquet support
 fastparquet>=2023.10.1   # Alternative Parquet engine
